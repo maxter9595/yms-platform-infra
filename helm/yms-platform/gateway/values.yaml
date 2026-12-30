@@ -1,0 +1,47 @@
+namespace: yms
+replicas: 3
+
+image:
+  repository: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/yms/gateway
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+serviceAccount:
+  name: gateway
+
+env:
+  SPRING_PROFILES_ACTIVE: dev
+  ORCHESTRATOR_URL: http://orchestrator:8080
+
+config:
+  application.yml: |
+    app:
+      environment: dev
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 20
+  targetCPUUtilizationPercentage: 60
+
+serviceMonitor:
+  enabled: true
+  path: /actuator/prometheus
+  interval: 15s
+
+ingress:
+  enabled: true
+  className: alb
+  host: gateway.yms.example.com

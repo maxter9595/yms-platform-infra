@@ -1,0 +1,15 @@
+{{- range $name, $svc := .Values.services }}
+{{- if $svc.config }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-config
+  namespace: {{ $.Values.namespace }}
+data:
+  {{- range $file, $content := $svc.config }}
+  {{ $file }}: |
+    {{- $content | nindent 4 }}
+  {{- end }}
+{{- end }}
+{{- end }}

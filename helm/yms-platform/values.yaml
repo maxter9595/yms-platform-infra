@@ -1,0 +1,102 @@
+# Default values for the YMS platform chart.
+# Override per environment via values-dev.yaml / values-staging.yaml / values-prod.yaml.
+
+namespace: yms
+environment: dev
+
+services:
+  orchestrator:
+    image:
+      repository: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/yms/orchestrator
+      tag: latest
+      pullPolicy: IfNotPresent
+    replicas: 2
+    port: 8080
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+    env:
+      SPRING_PROFILES_ACTIVE: dev
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    config:
+      application.yml: |
+        app:
+          environment: dev
+    autoscaling:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 10
+      targetCPUUtilizationPercentage: 70
+    ingress:
+      enabled: true
+      host: orchestrator.yms.example.com
+    serviceMonitor:
+      enabled: true
+
+  assistant:
+    image:
+      repository: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/yms/assistant
+      tag: latest
+      pullPolicy: IfNotPresent
+    replicas: 2
+    port: 8080
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: 1000m
+        memory: 1024Mi
+    env:
+      SPRING_PROFILES_ACTIVE: dev
+      EMBEDDING_PROVIDER: openai
+    config:
+      application.yml: |
+        app:
+          environment: dev
+    autoscaling:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 8
+      targetCPUUtilizationPercentage: 70
+    ingress:
+      enabled: true
+      host: assistant.yms.example.com
+    serviceMonitor:
+      enabled: true
+
+  gateway:
+    image:
+      repository: 123456789012.dkr.ecr.eu-west-1.amazonaws.com/yms/gateway
+      tag: latest
+      pullPolicy: IfNotPresent
+    replicas: 3
+    port: 8080
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+    env:
+      SPRING_PROFILES_ACTIVE: dev
+      ORCHESTRATOR_URL: http://orchestrator:8080
+    config:
+      application.yml: |
+        app:
+          environment: dev
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 20
+      targetCPUUtilizationPercentage: 60
+    ingress:
+      enabled: true
+      host: gateway.yms.example.com
+    serviceMonitor:
+      enabled: true

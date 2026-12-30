@@ -1,0 +1,6 @@
+region             = "eu-west-1"
+environment        = "prod"
+eks_instance_types = ["t3.large"]
+rds_instance_class = "db.t3.small"
+rds_multi_az       = true
+redis_node_type    = "cache.t3.small"
