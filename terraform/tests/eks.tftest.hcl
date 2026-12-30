@@ -1,4 +1,10 @@
-mock_provider "aws" {}
+mock_provider "aws" {
+  mock_data "aws_iam_policy_document" {
+    defaults = {
+      json = "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"eks.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}"
+    }
+  }
+}
 
 run "cluster_node_group_and_oidc" {
   command = plan
@@ -37,8 +43,8 @@ run "cluster_node_group_and_oidc" {
   }
 
   assert {
-    condition     = aws_iam_openid_connect_provider.this.client_id_list[0] == "sts.amazonaws.com"
-    error_message = "OIDC provider client_id_list should be sts.amazonaws.com"
+    condition     = contains(aws_iam_openid_connect_provider.this.client_id_list, "sts.amazonaws.com")
+    error_message = "OIDC provider client_id_list should contain sts.amazonaws.com"
   }
 
   assert {

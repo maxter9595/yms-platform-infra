@@ -25,8 +25,8 @@ run "trust_policy_scoped_to_main" {
   }
 
   assert {
-    condition     = aws_iam_openid_connect_provider.github.client_id_list[0] == "sts.amazonaws.com"
-    error_message = "OIDC provider client_id_list should be sts.amazonaws.com"
+    condition     = contains(aws_iam_openid_connect_provider.github.client_id_list, "sts.amazonaws.com")
+    error_message = "OIDC provider client_id_list should contain sts.amazonaws.com"
   }
 
   assert {
