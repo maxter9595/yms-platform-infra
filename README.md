@@ -91,6 +91,31 @@ kubectl apply -f argocd/app-of-apps.yaml
 
 ---
 
+## Testing
+
+Пирамида тестирования IaC — от дешёвого к дорогому:
+
+1. **Static Analysis (Cheap)** — `terraform fmt`, `terraform validate`, `tflint`, `tfsec`.
+   Выполняются на каждом push/PR (job `fmt + validate + security`) — ловят синтаксис,
+   структурные ошибки и misconfiguration-паттерны без AWS.
+
+2. **Native Unit Tests (Free)** — `terraform test` с `mock_provider "aws"` (Terraform 1.7+).
+   Проверяют логику модулей (naming, tags, conditional logic dev/staging/prod) за секунды
+   и **без AWS-credentials** — mock-провайдер создаёт ресурсы в памяти. Покрывают модули
+   `vpc`, `eks`, `ecr`, `rds`, `github-oidc`.
+
+   ```bash
+   cd terraform/tests
+   terraform init -backend=false
+   terraform test
+   ```
+
+3. **Integration Tests (Optional, Cost)** — Terratest (Go): реальное развёртывание в AWS.
+   Требует аккаунт и деньги (создание реальной VPC/EKS/RDS). **Не включено в CI**,
+   но доступно как опциональный слой для проверки end-to-end поведения в песочнице.
+
+---
+
 ## Структура
 
 ```
@@ -104,6 +129,12 @@ yms-platform-infra/
 │   │   ├── elasticache/   # Redis 7, encrypted
 │   │   ├── iam/           # IRSA-роли для сервисов
 │   │   └── github-oidc/   # OIDC trust + IAM-роль для GitHub Actions
+│   ├── tests/             # native terraform test (mock providers, без AWS)
+│   │   ├── vpc.tftest.hcl
+│   │   ├── eks.tftest.hcl
+│   │   ├── ecr.tftest.hcl
+│   │   ├── rds.tftest.hcl
+│   │   └── github-oidc.tftest.hcl
 │   └── environments/
 │       ├── dev/           # root-модуль (main.tf, backend.tf, variables.tf)
 │       ├── staging/

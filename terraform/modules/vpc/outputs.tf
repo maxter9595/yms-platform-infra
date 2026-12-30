@@ -3,6 +3,16 @@ output "vpc_id" {
   value       = aws_vpc.this.id
 }
 
+output "name" {
+  description = "VPC name"
+  value       = var.name
+}
+
+output "cidr_block" {
+  description = "VPC CIDR block"
+  value       = aws_vpc.this.cidr_block
+}
+
 output "public_subnet_ids" {
   description = "Public subnet ids"
   value       = aws_subnet.public[*].id

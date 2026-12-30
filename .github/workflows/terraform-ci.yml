@@ -35,6 +35,12 @@ jobs:
             (cd "terraform/environments/$env" && terraform init -backend=false && terraform validate)
           done
 
+      - name: terraform test (unit, mock providers)
+        run: |
+          cd terraform/tests
+          terraform init -backend=false
+          terraform test
+
       - name: tfsec
         uses: aquasecurity/trivy-action@master
         with:
