@@ -3,6 +3,10 @@ mock_provider "aws" {}
 run "dev_single_az_encrypted_postgres" {
   command = plan
 
+  module {
+    source = "../modules/rds"
+  }
+
   variables {
     name           = "yms-dev"
     subnet_ids     = ["subnet-111", "subnet-222"]
@@ -34,6 +38,10 @@ run "dev_single_az_encrypted_postgres" {
 
 run "prod_multi_az" {
   command = plan
+
+  module {
+    source = "../modules/rds"
+  }
 
   variables {
     name           = "yms-prod"

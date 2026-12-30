@@ -3,6 +3,10 @@ mock_provider "aws" {}
 run "three_repositories_with_scan_and_lifecycle" {
   command = plan
 
+  module {
+    source = "../modules/ecr"
+  }
+
   variables {
     repository_names = ["orchestrator", "assistant", "gateway"]
   }

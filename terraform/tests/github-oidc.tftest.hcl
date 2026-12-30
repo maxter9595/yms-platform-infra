@@ -3,6 +3,10 @@ mock_provider "aws" {}
 run "trust_policy_scoped_to_main" {
   command = apply
 
+  module {
+    source = "../modules/github-oidc"
+  }
+
   variables {
     github_org   = "maxter9595"
     repo_pattern = "*"

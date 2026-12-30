@@ -3,6 +3,10 @@ mock_provider "aws" {}
 run "cluster_node_group_and_oidc" {
   command = plan
 
+  module {
+    source = "../modules/eks"
+  }
+
   variables {
     cluster_name   = "yms-dev"
     subnet_ids     = ["subnet-111", "subnet-222", "subnet-333"]

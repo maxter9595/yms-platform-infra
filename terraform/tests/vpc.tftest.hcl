@@ -3,6 +3,10 @@ mock_provider "aws" {}
 run "defaults_naming_and_subnets" {
   command = plan
 
+  module {
+    source = "../modules/vpc"
+  }
+
   variables {
     name = "yms-dev"
   }
@@ -35,6 +39,10 @@ run "defaults_naming_and_subnets" {
 
 run "custom_cidr_and_tags" {
   command = plan
+
+  module {
+    source = "../modules/vpc"
+  }
 
   variables {
     name       = "yms-prod"
