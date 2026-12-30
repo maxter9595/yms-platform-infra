@@ -26,12 +26,12 @@ run "redis_encrypted_cluster" {
   }
 
   assert {
-    condition     = aws_elasticache_replication_group.this.at_rest_encryption_enabled == true
+    condition     = tobool(aws_elasticache_replication_group.this.at_rest_encryption_enabled)
     error_message = "At-rest encryption must be enabled"
   }
 
   assert {
-    condition     = aws_elasticache_replication_group.this.transit_encryption_enabled == true
+    condition     = tobool(aws_elasticache_replication_group.this.transit_encryption_enabled)
     error_message = "In-transit encryption must be enabled"
   }
 
